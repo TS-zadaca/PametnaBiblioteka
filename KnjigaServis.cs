@@ -35,7 +35,7 @@ namespace PametnaBiblioteka
 
         public void AzurirajKnjigu(int id, string noviNaslov, string noviAutor, string noviZanr, int novaKolicina)
         {
-            Knjiga k = knjige.FirstOrDefault(x => x.Id == id);
+            Knjiga? k = knjige.FirstOrDefault(x => x.Id == id);
             if (k == null)
             {
                 Console.WriteLine("Knjiga nije pronadjena.");
@@ -59,7 +59,7 @@ namespace PametnaBiblioteka
 
         public void ObrisiKnjigu(int id)
         {
-            Knjiga k = knjige.FirstOrDefault(x => x.Id == id);
+            Knjiga? k = knjige.FirstOrDefault(x => x.Id == id);
             if (k == null)
             {
                 Console.WriteLine("Knjiga nije pronadjena.");
@@ -90,7 +90,7 @@ namespace PametnaBiblioteka
 
         public bool DaLiJeDostupna(int id)
         {
-            Knjiga k = knjige.FirstOrDefault(x => x.Id == id);
+            Knjiga? k = knjige.FirstOrDefault(x => x.Id == id);
             return k != null && k.DostupnoPrimjeraka > 0;
         }
     }
