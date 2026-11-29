@@ -4,13 +4,17 @@ namespace PametnaBiblioteka
 {
     class Program
     {
-        static void Main(string[] args)
+        internal static void Main(string[] args)
         {
             KnjigaServis knjigaServis = new KnjigaServis();
-            PosudbaServis posudbaServis = new PosudbaServis(knjigaServis);
+            PosudbaServis posudbaServis = null!;
             KorisnikServis korisnikServis = new KorisnikServis(
                 id => posudbaServis.DajAktivnePosudbe().Exists(p => p.KorisnikId == id)
             );
+
+            posudbaServis = new PosudbaServis(knjigaServis, korisnikServis);
+            var sanduce = new SanducePoruka();
+            var podsjetnici = new PodsjetnikServis(posudbaServis, knjigaServis, sanduce);
 
             bool radi = true;
 
@@ -24,9 +28,13 @@ namespace PametnaBiblioteka
                 Console.WriteLine("5. Posudi knjigu");
                 Console.WriteLine("6. Vrati knjigu");
                 Console.WriteLine("7. Historija posudbi korisnika");
+                Console.WriteLine("8. Posalji podsjetnike za rokove");
+                Console.WriteLine("9. Procitaj korisnicko sanduce");
                 Console.WriteLine("0. Izlaz");
                 Console.Write("Izbor: ");
-                string izbor = Console.ReadLine() ?? "";
+                string? izbor = Console.ReadLine();
+                if (izbor == null)
+                    break;
 
                 try
                 {
@@ -99,6 +107,26 @@ namespace PametnaBiblioteka
                             Console.Write("ID korisnika: ");
                             int histKorisnikId = int.Parse(Console.ReadLine() ?? "0");
                             posudbaServis.PrikaziHistorijuKorisnika(histKorisnikId);
+                            break;
+
+                        case "8":
+                            int poslano = podsjetnici.Posalji(DateTime.Today);
+                            Console.WriteLine($"Poslano poruka: {poslano}");
+                            break;
+
+                        case "9":
+                            Console.Write("ID korisnika: ");
+                            int idSanduceta = int.Parse(Console.ReadLine() ?? "0");
+                            if (korisnikServis.PronadjiKorisnika(idSanduceta) == null)
+                            {
+                                Console.WriteLine("Greska: Korisnik ne postoji.");
+                                break;
+                            }
+                            var poruke = sanduce.Procitaj(idSanduceta);
+                            if (poruke.Count == 0)
+                                Console.WriteLine("Sanduce je prazno.");
+                            foreach (var poruka in poruke)
+                                Console.WriteLine(poruka);
                             break;
 
                         case "0":

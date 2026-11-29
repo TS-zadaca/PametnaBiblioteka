@@ -27,10 +27,10 @@ namespace PametnaBiblioteka
             if (korisnikId <= 0)
                 throw new ArgumentException("Neispravan ID korisnika.");
 
-            if (!korisnikServis.korisnici.Any(k => k.Id == korisnikId))
+            if (korisnikServis.PronadjiKorisnika(korisnikId) == null)
                 throw new KeyNotFoundException("Korisnik nije pronadjen.");
 
-            Knjiga knjiga = knjigaServis.knjige
+            Knjiga? knjiga = knjigaServis.knjige
                 .FirstOrDefault(k => k.Id == knjigaId);
 
             if (knjiga == null)
@@ -68,7 +68,7 @@ namespace PametnaBiblioteka
 
         public void VratiKnjigu(int korisnikId, int knjigaId)
         {
-            Posudba posudba = posudbe.FirstOrDefault(p =>
+            Posudba? posudba = posudbe.FirstOrDefault(p =>
                 p.KorisnikId == korisnikId &&
                 p.KnjigaId == knjigaId &&
                 !p.Vracena);
@@ -76,7 +76,7 @@ namespace PametnaBiblioteka
             if (posudba == null)
                 throw new InvalidOperationException("Aktivna posudba nije pronadjena.");
 
-            Knjiga knjiga = knjigaServis.knjige
+            Knjiga? knjiga = knjigaServis.knjige
                 .FirstOrDefault(k => k.Id == knjigaId);
 
             if (knjiga == null)
@@ -124,7 +124,7 @@ namespace PametnaBiblioteka
 
         public decimal ObracunajZakasninu(int posudbaId)
         {
-            Posudba posudba = posudbe.FirstOrDefault(
+            Posudba? posudba = posudbe.FirstOrDefault(
                 p => p.Id == posudbaId
             );
 
