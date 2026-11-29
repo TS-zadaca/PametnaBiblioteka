@@ -4,7 +4,9 @@ namespace PametnaBiblioteka
 {
     class Program
     {
-        internal static void Main(string[] args)
+        private static void Main(string[] args) => Pokreni(() => DateTime.Today);
+
+        internal static void Pokreni(Func<DateTime> datumProvjere)
         {
             KnjigaServis knjigaServis = new KnjigaServis();
             PosudbaServis posudbaServis = null!;
@@ -110,7 +112,7 @@ namespace PametnaBiblioteka
                             break;
 
                         case "8":
-                            int poslano = podsjetnici.Posalji(DateTime.Today);
+                            int poslano = podsjetnici.Posalji(datumProvjere());
                             Console.WriteLine($"Poslano poruka: {poslano}");
                             break;
 

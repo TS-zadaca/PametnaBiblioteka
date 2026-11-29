@@ -27,7 +27,24 @@ public class ProgramTestovi
     public void MeniZavrsavaNaKrajuUlaza() =>
         Assert.Contains("PAMETNA BIBLIOTEKA", PokreniMeni());
 
-    private static string PokreniMeni(params string[] unos)
+    [Fact]
+    public void MeniDostavljaPodsjetnikUSanduce()
+    {
+        string izlaz = PokreniMeniNaDatum(
+            () => DateTime.Today.AddDays(12),
+            "1", "1", "Ana", "Anić", "ana@example.org", "1",
+            "3", "1", "Dina", "Frank Herbert", "SF", "1",
+            "5", "1", "1", "8", "9", "1", "8", "0");
+
+        Assert.Contains("Poslano poruka: 1", izlaz);
+        Assert.Contains("Podsjetnik za vracanje: Dina", izlaz);
+        Assert.Contains("Poslano poruka: 0", izlaz);
+    }
+
+    private static string PokreniMeni(params string[] unos) =>
+        PokreniMeniNaDatum(() => DateTime.Today, unos);
+
+    private static string PokreniMeniNaDatum(Func<DateTime> datumProvjere, params string[] unos)
     {
         var prethodniUlaz = Console.In;
         var prethodniIzlaz = Console.Out;
@@ -37,7 +54,7 @@ public class ProgramTestovi
         {
             Console.SetIn(ulaz);
             Console.SetOut(izlaz);
-            Program.Main(Array.Empty<string>());
+            Program.Pokreni(datumProvjere);
             return izlaz.ToString();
         }
         finally
